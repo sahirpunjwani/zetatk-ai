@@ -1,0 +1,89 @@
+body, html {
+    margin: 0; padding: 0; overflow: hidden;
+    width: 100%; height: 100%; font-family: monospace;
+    user-select: none; background-color: #1a1a1a;
+}
+#canvas-container { width: 100%; height: 100%; display: block; }
+
+/* Interactive Aiming Reticle */
+#crosshair {
+    position: absolute; top: 50%; left: 50%;
+    width: 16px; height: 16px; transform: translate(-50%, -50%);
+    pointer-events: none; z-index: 5;
+}
+#crosshair::before, #crosshair::after {
+    content: ''; position: absolute; background: rgba(255, 255, 255, 0.85);
+}
+#crosshair::before { top: 7px; left: 0; width: 16px; height: 2px; }
+#crosshair::after { top: 0; left: 7px; width: 2px; height: 16px; }
+
+/* HUD Information Metrics */
+#ui-overlay {
+    position: absolute; top: 15px; left: 15px;
+    color: #fff; text-shadow: 2px 2px 0px #000; font-size: 13px;
+    pointer-events: none; background: rgba(0,0,0,0.6);
+    padding: 12px; border: 3px solid #3c3c3c; z-index: 2;
+    display: flex; flex-direction: column; gap: 6px;
+}
+#health-container { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+#health-label { font-weight: bold; color: #ff3b3b; }
+#health-bar-bg { width: 120px; height: 12px; background: #331010; border: 2px solid #000; }
+#health-bar-fill { width: 100%; height: 100%; background: #ff3b3b; transition: width 0.1s ease; }
+
+/* Quick Select Hotbar Containers */
+#hotbar {
+    position: absolute; bottom: 15px; left: 50%;
+    transform: translateX(-50%); display: flex;
+    background: #8b8b8b; padding: 4px;
+    border: 4px outset #dfdfdf; outline: 4px solid #000; gap: 4px; z-index: 2;
+}
+.slot {
+    width: 48px; height: 48px; background: #8b8b8b;
+    border: 4px inset #3c3c3c; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; cursor: pointer;
+}
+.slot.active { border: 4px solid #ffffff; background: #afafaf; }
+.slot-tex { width: 32px; height: 32px; image-rendering: pixelated; }
+.slot-count {
+    position: absolute; bottom: 1px; right: 3px;
+    color: #fff; font-weight: bold; font-size: 12px;
+    text-shadow: 1px 1px 2px #000;
+}
+
+/* Modals Overlay Configurations */
+#game-modal {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); background: #c6c6c6;
+    border: 4px outset #fff; outline: 4px solid #000;
+    padding: 20px; display: none; flex-direction: column;
+    gap: 15px; box-shadow: 0 0 30px rgba(0,0,0,0.85); z-index: 100;
+}
+.modal-section { display: flex; gap: 20px; }
+.grid-title { color: #2c2c2c; font-weight: bold; margin: 0 0 5px 0; text-transform: uppercase; font-size: 12px; }
+.grid-container { display: grid; background: #8b8b8b; padding: 5px; border: 4px inset #373737; }
+#chest-grid, #inventory-grid { grid-template-columns: repeat(9, 48px); grid-gap: 4px; }
+#modal-hotbar-grid { grid-template-columns: repeat(5, 48px); grid-gap: 4px; margin-top: 5px; }
+
+/* Assembly Visual Blocks */
+.crafting-box { display: flex; align-items: center; gap: 12px; }
+.craft-matrix { grid-template-columns: repeat(2, 48px); grid-gap: 4px; }
+.craft-arrow { font-size: 24px; font-weight: bold; color: #404040; }
+.modal-actions { text-align: right; margin-top: 5px; }
+
+/* Pointer Lock Overlay Core Screen Blocker */
+#blocker {
+    position: absolute; width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.75); display: flex;
+    justify-content: center; align-items: center; color: white; text-align: center; z-index: 10;
+}
+#instructions { padding: 30px; background: rgba(10,10,10,0.85); border: 4px double #555; cursor: pointer; }
+.title-glow { color: #7cae25; font-size: 32px; margin: 0 0 10px 0; text-shadow: 2px 2px 0px #000; }
+.controls-guide { color: #ccc; max-width: 600px; line-height: 1.6; font-size: 13px; }
+.btn {
+    padding: 12px 24px; background: #5c8514; border: 4px outset #7cae25;
+    color: white; font-size: 18px; font-weight: bold; text-shadow: 1px 1px 0px #000;
+    margin-top: 15px; display: inline-block; cursor: pointer;
+}
+.btn:hover { background: #476710; }
+.btn-small { font-size: 12px; padding: 6px 12px; margin: 0; }

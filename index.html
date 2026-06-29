@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zetatk // AI</title>
+    <!-- Marked library handles beautiful markdown rendering like real Gemini -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --bg-main: #0f1115;
+            --bg-chat: #13151a;
+            --bg-user-msg: #282a30;
+            --bg-ai-msg: transparent;
+            --text-main: #e3e3e3;
+            --text-sub: #9aa0a6;
+            --gemini-gradient: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
+            --border-color: #2e3135;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Google Sans', 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 700px;
+            height: 80vh;
+            background: var(--bg-chat);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .gemini-sparkle {
+            width: 20px;
+            height: 20px;
+            background: var(--gemini-gradient);
+            border-radius: 50%;
+            filter: drop-shadow(0 0 4px #9b72cb);
+        }
+
+        .chat-header h2 {
+            font-size: 1.2rem;
+            font-weight: 500;
+            background: var(--gemini-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            scroll-behavior: smooth;
+        }
+
+        .chat-messages::-webkit-scrollbar { width: 8px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: #3c4043; border-radius: 10px; }
+
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 14px 18px;
+            font-size: 1rem;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .user-message {
+            background-color: var(--bg-user-msg);
+            color: var(--text-main);
+            align-self: flex-end;
+            border-radius: 20px 20px 4px 20px;
+        }
+
+        .ai-message {
+            background-color: var(--bg-ai-msg);
+            color: var(--text-main);
+            align-self: flex-start;
+            padding-left: 0;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        /* Markdown styling inside AI responses */
+        .ai-message p { margin-bottom: 12px; }
+        .ai-message strong { color: #fff; font-weight: 600; }
+        .ai-message ul, .ai-message ol { margin-left: 20px; margin-bottom: 12px; }
+        .ai-message li { margin-bottom: 4px; }
+        
+        /* Code Box Engine Setup */
+        .ai-message pre {
+            background-color: #1e1f22;
+            border: 1px solid #2e3135;
+            border-radius: 8px;
+            padding: 14px;
+            margin: 12px 0;
+            overflow-x: auto;
+        }
+
+        .ai-message pre code {
+            background-color: transparent;
+            padding: 0;
+            border-radius: 0;
+            font-family: 'Fira Code', 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: #e3e3e3;
+            line-height: 1.5;
+        }
+
+        .ai-message :not(pre) > code {
+            background: #282a30;
+            color: #e8a2af;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        /* Beautifully framed AI generated images */
+        .ai-message img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin-top: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: block;
+        }
+
+        /* Fluid Loading Animation */
+        .gemini-loader {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+            padding-top: 8px;
+        }
+        .loading-bar {
+            height: 10px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #3c4043 25%, #634785 50%, #3c4043 75%);
+            background-size: 200% 100%;
+            animation: loadingMove 1.5s infinite linear;
+        }
+        .loading-bar:nth-child(2) { width: 80%; animation-delay: 0.15s; }
+        .loading-bar:nth-child(3) { width: 60%; animation-delay: 0.3s; }
+
+        @keyframes loadingMove {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .chat-input-area-wrapper {
+            padding: 0 24px 24px 24px;
+            background: var(--bg-chat);
+        }
+
+        .chat-input-area {
+            background-color: #202124;
+            border: 1px solid transparent;
+            border-radius: 28px;
+            padding: 8px 16px 8px 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input-area:focus-within {
+            border-color: #5f6368;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            padding: 10px 0;
+        }
+
+        .send-btn {
+            background: transparent;
+            color: #8ab4f8;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background: #2d2f34;
+        }
+
+        .send-btn:disabled {
+            color: #5f6368;
+            cursor: not-allowed;
+        }
+
+        .credits {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            letter-spacing: 0.3px;
+        }
+        .credits a { color: #f97316; text-decoration: none; font-weight: 600;}
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="gemini-sparkle"></div>
+            <h2>Zetatk // CORE_AI</h2>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message-wrapper">
+                <div class="message ai-message">
+                    SYSTEM ONLINE. Zetatk core active. Ask me anything about technology, system help, or basic tasks.
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-input-area-wrapper">
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" class="chat-input" placeholder="Ask Nexus..." autocomplete="off">
+                <button id="sendBtn" class="send-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="credits">
+        Powered by <a href="https://groq.com" target="_blank">Groq API</a> &nbsp;·&nbsp; Built by <span style="color: #3B82F6; font-weight: 600;">Sahir</span>
+    </div>
+
+    <script src="responses.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
