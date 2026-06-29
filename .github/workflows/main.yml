@@ -1,0 +1,22 @@
+name: Run Node Script Securely
+
+on: [push]
+
+jobs:
+  run-javascript:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run my JavaScript code
+        env:
+          # This injects your secret into process.env
+          HARDCODED_API_KEY: ${{ secrets.GROQ_API_KEY }} 
+        run: node script.js # <-- CHANGE 'index.js' TO YOUR ACTUAL JS FILE NAME
